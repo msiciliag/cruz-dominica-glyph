@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+android {
+    namespace = 'io.github.msiciliag.cruzdominica'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'io.github.msiciliag.cruzdominica'
+        minSdk = 35
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0.0'
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.nothing:glyph-matrix-sdk:2.0@aar'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+}
