@@ -16,12 +16,19 @@ import com.nothing.ketchum.GlyphException;
 import com.nothing.ketchum.GlyphMatrixManager;
 import com.nothing.ketchum.GlyphToy;
 
-/** Nothing OS owns the display time. Send one frame on selection or AOD refresh. */
+/** The system controls selection, long presses and always-on display refreshes. */
 public final class CrossToyService extends Service implements GlyphMatrixManager.Callback {
     private static final String TAG = "CruzDominica";
     private final Messenger messages = new Messenger(new Handler(Looper.getMainLooper(), this::handle));
     private GlyphMatrixManager matrix;
     private boolean registered;
+    private boolean pendingPress;
+    private ToyPlayer player;
+
+    @Override public void onCreate() {
+        super.onCreate();
+        player = new ToyPlayer(this, this::display);
+    }
 
     @Override public IBinder onBind(Intent intent) {
         if (matrix == null && Common.getDeviceMatrixLength() == DominicanCross.SIZE) {
@@ -40,7 +47,11 @@ public final class CrossToyService extends Service implements GlyphMatrixManager
         if (matrix == null) return;
         try {
             registered = matrix.register(Glyph.DEVICE_23112);
-            display();
+            if (registered) {
+                player.start();
+                if (pendingPress) player.play();
+            }
+            pendingPress = false;
         } catch (RuntimeException error) {
             Log.w(TAG, "Cannot register Phone (3)", error);
         }
@@ -48,19 +59,25 @@ public final class CrossToyService extends Service implements GlyphMatrixManager
 
     @Override public void onServiceDisconnected(ComponentName name) {
         registered = false;
+        player.stop();
     }
 
     private boolean handle(Message message) {
         if (message.what != GlyphToy.MSG_GLYPH_TOY) return false;
         String event = message.getData().getString(GlyphToy.MSG_GLYPH_TOY_DATA);
-        if (GlyphToy.EVENT_AOD.equals(event)) display();
+        if (GlyphToy.EVENT_CHANGE.equals(event)) {
+            if (registered) player.play();
+            else if (matrix != null) pendingPress = true;
+        } else if (GlyphToy.EVENT_AOD.equals(event)) {
+            player.refresh();
+        }
         return true;
     }
 
-    private void display() {
+    private void display(int[] frame) {
         if (!registered) return;
         try {
-            matrix.setMatrixFrame(DominicanCross.frame());
+            matrix.setMatrixFrame(frame);
         } catch (GlyphException | RuntimeException error) {
             Log.w(TAG, "Cannot display cross", error);
         }
@@ -77,6 +94,8 @@ public final class CrossToyService extends Service implements GlyphMatrixManager
     }
 
     private void release() {
+        pendingPress = false;
+        player.stop();
         if (matrix == null) return;
         GlyphMatrixManager old = matrix;
         matrix = null;

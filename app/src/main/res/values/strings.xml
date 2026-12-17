@@ -1,11 +1,19 @@
 <resources>
     <string name="app_name">Cruz dominica</string>
-    <string name="summary">Cruz de la Orden de Predicadores con cuatro flores de lis. Imagen fija.</string>
+    <string name="summary">Cruz con reloj opcional. Mantén pulsado el botón Glyph para ver el sueño de Juana de Aza.</string>
     <string name="matrix">GLYPH MATRIX</string>
     <string name="device">PHONE (3)</string>
-    <string name="steps">Añade la cruz a tus Glyph Toys activos. Después, pulsa el botón Glyph del teléfono hasta que aparezca.</string>
+    <string name="cross_only">Cruz</string>
+    <string name="cross_clock">Cruz + hora</string>
+    <string name="steps">Con la cruz activa, mantén pulsado el botón Glyph para ver el sueño de Juana de Aza.</string>
+    <string name="demo">Ver animación</string>
+    <string name="dream_description">El sueño de Juana de Aza. La Tierra gira, las llamas cubren la matriz y se apagan de abajo arriba hasta descubrir la cruz.</string>
+    <string name="preview_label">Vista previa de la cruz dominica. Toca para reproducir la animación.</string>
+    <string name="preview_time">Vista previa de la cruz con la hora %1$s. Toca para reproducir la animación.</string>
     <string name="open_manager">Abrir Glyph Toys</string>
-    <string name="always_on">Para verla en reposo, elígela como Glyph Toy siempre activo en los ajustes de Glyph, si tu versión lo permite.</string>
+    <string name="always_on">Cómo sustituir el reloj</string>
+    <string name="always_title">La cruz en reposo</string>
+    <string name="always_steps">Añade Cruz dominica a tus Glyph Toys activos.\n\nEn Ajustes → Interfaz Glyph → Flip to Glyph, toca el nombre del Glyph Toy siempre activo y elige Cruz dominica.\n\nSegún la versión, encontrarás esa opción en Glyph Toys → ⚙. Toca el texto donde aparece el reloj.\n\nPara ver también la hora, selecciona «Cruz + hora» en esta app.</string>
     <string name="manual_title">Cómo activar la cruz</string>
     <string name="manual">En tu Nothing Phone (3), abre Ajustes → Interfaz Glyph → Glyph Toys y añade Cruz dominica a la lista de activos.</string>
 </resources>

@@ -1,0 +1,8 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:drawable="@drawable/action" />
+    <item>
+        <ripple android:color="#30000000">
+            <item android:id="@android:id/mask" android:drawable="@drawable/mode_track" />
+        </ripple>
+    </item>
+</selector>

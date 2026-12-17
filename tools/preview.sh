@@ -2,7 +2,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-javac -d "$tmp" app/src/main/java/io/github/msiciliag/cruzdominica/DominicanCross.java tools/Preview.java
+trap 'rm -r "$tmp"' EXIT
+src=app/src/main/java/io/github/msiciliag/cruzdominica
+javac -d "$tmp" "$src/DominicanCross.java" "$src/Matrix.java" "$src/CrossClock.java" "$src/Dream.java" tools/Preview.java
 java -Djava.awt.headless=true -cp "$tmp" io.github.msiciliag.cruzdominica.Preview \
-    app/src/main/res/drawable-nodpi
+    app/src/main/res/drawable-nodpi "$@"

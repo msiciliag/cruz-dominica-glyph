@@ -38,10 +38,14 @@ final class DominicanCross {
     };
 
     static int[] frame() {
+        return draw(ROWS, 0, 0);
+    }
+
+    static int[] draw(String[] rows, int left, int top) {
         int[] pixels = new int[SIZE * SIZE];
-        for (int y = 0; y < SIZE; y++) {
-            for (int x = 0; x < SIZE; x++) {
-                pixels[y * SIZE + x] = switch (ROWS[y].charAt(x)) {
+        for (int y = 0; y < rows.length; y++) {
+            for (int x = 0; x < rows[y].length(); x++) {
+                pixels[(y + top) * SIZE + x + left] = switch (rows[y].charAt(x)) {
                     case '.' -> 0;
                     case '#' -> WHITE;
                     case '+' -> EDGE;

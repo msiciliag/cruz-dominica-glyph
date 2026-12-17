@@ -35,6 +35,7 @@ public class GlyphToyTest {
         assertTrue(info.exported);
         assertEquals(R.string.app_name, info.metaData.getInt("com.nothing.glyph.toy.name"));
         assertEquals(1, info.metaData.getInt("com.nothing.glyph.toy.aod_support"));
+        assertEquals(1, info.metaData.getInt("com.nothing.glyph.toy.longpress"));
         int image = info.metaData.getInt("com.nothing.glyph.toy.image");
         Bitmap preview = BitmapFactory.decodeResource(app.getResources(), image);
         assertEquals(512, preview.getWidth());
@@ -61,9 +62,12 @@ public class GlyphToyTest {
         try {
             IBinder service = connections.poll(5, TimeUnit.SECONDS);
             assertNotNull(service);
-            Message refresh = Message.obtain(null, GlyphToy.MSG_GLYPH_TOY);
-            refresh.getData().putString(GlyphToy.MSG_GLYPH_TOY_DATA, GlyphToy.EVENT_AOD);
-            new Messenger(service).send(refresh);
+            Messenger channel = new Messenger(service);
+            for (String event : new String[]{GlyphToy.EVENT_CHANGE, GlyphToy.EVENT_AOD}) {
+                Message message = Message.obtain(null, GlyphToy.MSG_GLYPH_TOY);
+                message.getData().putString(GlyphToy.MSG_GLYPH_TOY_DATA, event);
+                channel.send(message);
+            }
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
         } finally {
             app.unbindService(connection);
