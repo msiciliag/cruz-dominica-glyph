@@ -67,6 +67,15 @@ final class ToyPlayer implements SharedPreferences.OnSharedPreferenceChangeListe
         render();
     }
 
+    void togglePreview() {
+        if (playing()) {
+            intro = null;
+            render();
+        } else {
+            play();
+        }
+    }
+
     void refresh() {
         // A system minute tick must never interrupt a gesture already in progress.
         if (intro == null || SystemClock.elapsedRealtime() - started >= Dream.DURATION_MS + HOLD_MS) {

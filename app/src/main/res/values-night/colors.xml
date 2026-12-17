@@ -1,0 +1,10 @@
+<resources>
+    <color name="surface">#131313</color>
+    <color name="ink">#F5F5F2</color>
+    <color name="on_ink">#111111</color>
+    <color name="secondary">#D4D4D0</color>
+    <color name="muted">#B4B4AE</color>
+    <color name="track">#2A2A29</color>
+    <color name="accent">#FF5549</color>
+    <color name="ripple">#33000000</color>
+</resources>

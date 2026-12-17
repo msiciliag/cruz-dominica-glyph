@@ -78,29 +78,107 @@ public class DisplayTest {
         assertFalse(Arrays.equals(cross, fire));
     }
 
+    @Test public void theGlobeNeverOverlaysTheClockOrTheCross() {
+        int[] cross = DominicanCross.frame();
+        int[] clock = CrossClock.frame(LocalTime.of(19, 47));
+        int[] dim = Dream.frame(80, clock);
+        for (int i = 0; i < dim.length; i++) assertEquals(clock[i] / 4, dim[i]);
+        for (int t = 160; t <= 320; t += 80) {
+            assertArrayEquals(Dream.frame(t, cross), Dream.frame(t, clock));
+        }
+    }
+
+    @Test public void theFlameTouchesTheGlobeThroughoutItsAscent() {
+        int[] cross = DominicanCross.frame();
+        int[] globe = Dream.frame(1200, cross);
+        for (int tick = 16; tick <= 28; tick++) {
+            int[] frame = Dream.frame(tick * Dream.FRAME_MS, cross);
+            int tips = 0;
+            for (int x = 0; x < 25; x++) {
+                boolean gap = false;
+                for (int y = 0; y < 25; y++) {
+                    int i = y * 25 + x;
+                    if (frame[i] == 2047) {
+                        assertFalse("Black gap over flame at tick " + tick + ", column " + x, gap);
+                        tips++;
+                        break;
+                    }
+                    if (globe[i] > 0 && frame[i] == 0) gap = true;
+                }
+            }
+            assertTrue(tips > 0);
+        }
+    }
+
+    @Test public void pixelFireUsesThreeLightLevelsAndHoldsEachPoseForTwoTicks() {
+        int[] cross = DominicanCross.frame();
+        for (int tick = 30; tick <= 51; tick++) {
+            int[] frame = Dream.frame(tick * Dream.FRAME_MS, cross);
+            for (int led : frame) {
+                assertTrue("Unexpected gradient at tick " + tick,
+                        led == 0 || led == 96 || led == 640 || led == 2047);
+            }
+        }
+        Set<Integer> poses = new HashSet<>();
+        for (int tick = 28; tick < 38; tick += 2) {
+            // The white silhouette holds while the last coals behind it cool down.
+            int[] frame = Dream.frame(tick * Dream.FRAME_MS, cross);
+            int[] next = Dream.frame((tick + 1) * Dream.FRAME_MS, cross);
+            boolean[] silhouette = new boolean[frame.length];
+            for (int i = 0; i < frame.length; i++) {
+                silhouette[i] = frame[i] == 2047;
+                assertEquals(silhouette[i], next[i] == 2047);
+            }
+            assertTrue(poses.add(Arrays.hashCode(silhouette)));
+        }
+    }
+
     @Test public void fireFillsEveryLedThenExposesTheCrossFromTheBottomUp() {
         int[] cross = DominicanCross.frame();
         for (int t = 3920; t <= 4080; t += Dream.FRAME_MS) {
             long illuminated = Arrays.stream(Dream.frame(t, cross)).filter(v -> v > 0).count();
             assertEquals(489, illuminated);
         }
-        int[] halfway = Dream.frame(5320, cross);
-        for (int y = 0; y < 25; y++) {
-            for (int x = 0; x < 25; x++) {
-                if (!Matrix.visible(x, y)) continue;
-                int i = y * 25 + x;
-                if (y <= 7) assertTrue(halfway[i] > 0);
-                if (y >= 17) assertEquals(cross[i], halfway[i]);
-            }
-        }
-        // After the fire clears an empty pixel it must never light up again.
+        // The foot stays clear, even while the tongues and sparks dance above it.
         boolean[] cleared = new boolean[625];
         for (int t = 4080; t <= Dream.DURATION_MS; t += Dream.FRAME_MS) {
             int[] frame = Dream.frame(t, cross);
-            for (int i = 0; i < frame.length; i++) {
+            for (int i = 17 * 25; i < frame.length; i++) {
                 if (cleared[i]) assertEquals(0, frame[i]);
                 if (cross[i] == 0 && frame[i] == 0) cleared[i] = true;
             }
+            if (t >= 4880) {
+                for (int i = 13 * 25; i < frame.length; i++) assertEquals(cross[i], frame[i]);
+            }
+            if (t < Dream.DURATION_MS) assertFalse(Arrays.equals(frame, cross));
         }
+    }
+
+    @Test public void flamesBreakApartAndLeaveTheRightArmFirstAndTheTipLast() {
+        int[] cross = DominicanCross.frame();
+        int[] split = Dream.frame(4640, cross);
+        int patches = 0;
+        boolean burning = false;
+        for (int i = 16 * 25; i < 17 * 25; i++) {
+            boolean hot = split[i] != cross[i];
+            if (hot && !burning) patches++;
+            burning = hot;
+        }
+        assertTrue("The embers should separate into islands", patches >= 2);
+
+        assertArrayEquals(new boolean[]{true, true, true}, burningAreas(4880, cross));
+        assertArrayEquals(new boolean[]{true, true, false}, burningAreas(5680, cross));
+        assertArrayEquals(new boolean[]{false, true, false}, burningAreas(6240, cross));
+        assertArrayEquals(new boolean[]{false, false, false}, burningAreas(Dream.DURATION_MS, cross));
+    }
+
+    private static boolean[] burningAreas(int t, int[] cross) {
+        int[] frame = Dream.frame(t, cross);
+        boolean[] areas = new boolean[3];
+        for (int i = 0; i < 13 * 25; i++) {
+            int x = i % 25;
+            if (frame[i] != cross[i]) areas[x < 9 ? 0 : x < 17 ? 1 : 2] = true;
+        }
+        return areas;
     }
 }

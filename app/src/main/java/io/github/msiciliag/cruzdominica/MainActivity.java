@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.graphics.Insets;
 import android.os.Bundle;
 import android.view.WindowInsets;
+import android.widget.Button;
 import android.widget.RadioGroup;
 
 import java.time.LocalTime;
@@ -24,9 +25,18 @@ public final class MainActivity extends Activity {
             return insets;
         });
         MatrixView preview = findViewById(R.id.preview);
+        Button demo = findViewById(R.id.demo);
         player = new ToyPlayer(this, frame -> {
             preview.display(frame);
-            if (player.playing()) {
+            boolean playing = player.playing();
+            if (playing && demo.isActivated()) return;
+            if (demo.isActivated() != playing) {
+                demo.setActivated(playing);
+                demo.setText(playing ? R.string.stop : R.string.demo);
+                demo.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        playing ? R.drawable.stop : R.drawable.play, 0, 0, 0);
+            }
+            if (playing) {
                 preview.setContentDescription(getString(R.string.dream_description));
             } else if (player.showsClock()) {
                 String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
@@ -38,18 +48,15 @@ public final class MainActivity extends Activity {
         RadioGroup mode = findViewById(R.id.mode);
         mode.check(player.showsClock() ? R.id.cross_clock : R.id.cross_only);
         mode.setOnCheckedChangeListener((group, id) -> player.setClock(id == R.id.cross_clock));
-        preview.setOnClickListener(v -> player.play());
+        preview.setOnClickListener(v -> player.togglePreview());
         preview.setOnLongClickListener(v -> {
             player.play();
             return true;
         });
-        findViewById(R.id.demo).setOnClickListener(v -> player.play());
+        demo.setOnClickListener(v -> player.togglePreview());
         findViewById(R.id.manage).setOnClickListener(v -> openToys());
-        findViewById(R.id.always_on).setOnClickListener(v -> new AlertDialog.Builder(this)
-                .setTitle(R.string.always_title)
-                .setMessage(R.string.always_steps)
-                .setPositiveButton(android.R.string.ok, null)
-                .show());
+        findViewById(R.id.always_on).setOnClickListener(v ->
+                showHelp(R.string.always_title, R.string.always_steps));
     }
 
     @Override protected void onStart() {
@@ -67,11 +74,15 @@ public final class MainActivity extends Activity {
             startActivity(new Intent().setClassName("com.nothing.thirdparty",
                     "com.nothing.thirdparty.matrix.toys.manager.ToysManagerActivity"));
         } catch (ActivityNotFoundException | SecurityException unavailable) {
-            new AlertDialog.Builder(this)
-                    .setTitle(R.string.manual_title)
-                    .setMessage(R.string.manual)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+            showHelp(R.string.manual_title, R.string.manual);
         }
+    }
+
+    private void showHelp(int title, int message) {
+        new AlertDialog.Builder(this, R.style.HelpTheme)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.got_it, null)
+                .show();
     }
 }

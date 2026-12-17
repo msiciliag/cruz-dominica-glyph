@@ -15,7 +15,7 @@ Un Glyph Toy para el **Nothing Phone (3)**. Elige entre la cruz de la Orden de P
 ## Activarla en el teléfono
 
 1. Descarga y abre `CruzDominica.apk` en el Phone (3). Si ya tienes la versión 1.0, pulsa **Actualizar**. Si Android pide permiso para instalar desde el navegador, puedes retirarlo después.
-2. Abre **Cruz dominica** y elige **Cruz** o **Cruz + hora**. La app recuerda tu elección. Toca **Ver animación** para probarla en la pantalla.
+2. Abre **Cruz dominica** y elige **Cruz** o **Cruz + hora**. La app recuerda tu elección y usa el tema claro u oscuro del teléfono. Toca **Ver animación** o la propia cruz para probarla. Otro toque detiene la vista previa.
 3. Pulsa **Abrir Glyph Toys** y añade **Cruz dominica** a los activos. Pulsa brevemente el botón trasero hasta que aparezca la cruz.
 4. Con la cruz activa, mantén pulsado el botón Glyph. Cada pulsación larga reproduce la animación una vez. Si el gesto no responde en reposo, selecciona primero la cruz con una pulsación corta.
 
@@ -25,13 +25,15 @@ En **Ajustes → Interfaz Glyph → Flip to Glyph**, busca **Glyph Toy siempre a
 
 ### El sueño de Juana de Aza
 
-La animación se inspira en el [relato de los dominicos](https://www.dominicos.org/quienes-somos/santo-domingo-de-guzman/vida/biografia-amplia/) sobre el sueño de la madre de santo Domingo. El globo gira, las llamas cubren los 489 LED y el fuego se apaga desde abajo hasta descubrir la cruz. En **Cruz + hora**, la cruz grande permanece un instante y después vuelve el reloj. El GIF de arriba se repite solo para ilustrar la secuencia.
+La animación se inspira en el [relato de los dominicos](https://www.dominicos.org/quienes-somos/santo-domingo-de-guzman/vida/biografia-amplia/) sobre el sueño de la madre de santo Domingo. Una chispa prende en el globo mientras gira. El fuego se extiende hasta cubrir los 489 LED. Primero asoma el pie de la cruz. Las tres llamas que siguen ardiendo en los brazos y la punta se apagan una a una. En **Cruz + hora**, la cruz grande permanece un instante y después vuelve el reloj. El GIF de arriba se repite solo para ilustrar la secuencia.
 
 ## Dibujo y funcionamiento
 
 En el brazo superior, el blanco queda a la izquierda. Esa distribución gira un cuarto de vuelta en cada brazo. Los LED del interior negro se quedan apagados y una línea de menor intensidad perfila el borde. Las cuatro diagonales quedan libres para separar las flores.
 
 El [dibujo original](app/src/main/java/io/github/msiciliag/cruzdominica/DominicanCross.java) ocupa 25 × 25 puntos. El [reloj](app/src/main/java/io/github/msiciliag/cruzdominica/CrossClock.java) usa una cruz de 17 × 17 y muestra la hora local en formato de 24 horas. Se actualiza al cambiar de minuto y cuando Nothing OS solicita un refresco. La [animación](app/src/main/java/io/github/msiciliag/cruzdominica/Dream.java) se calcula directamente sobre la matriz, con un fotograma cada 80 ms.
+
+Las [llamas](app/src/main/java/io/github/msiciliag/cruzdominica/PixelFire.java) están dibujadas a mano con tres niveles de brillo. La llama grande cambia de pose cada 160 ms. Cada punto de la Tierra se enciende al tocar la llama o una brasa vecina. En el [tramo final](app/src/main/java/io/github/msiciliag/cruzdominica/Embers.java), cada zona conserva el calor un tiempo distinto. Las llamas pequeñas se desprenden de la cruz y se deshacen en chispas.
 
 La vista previa utiliza los mismos fotogramas que el servicio. El brillo en pantalla es aproximado. La app solo declara el permiso de Nothing para controlar la matriz. No solicita acceso a Internet ni recoge datos.
 

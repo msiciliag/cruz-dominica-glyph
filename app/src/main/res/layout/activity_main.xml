@@ -21,7 +21,7 @@
             <View
                 android:layout_width="9dp"
                 android:layout_height="9dp"
-                android:background="#C82F23" />
+                android:background="@color/accent" />
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -30,14 +30,14 @@
                 android:fontFamily="monospace"
                 android:letterSpacing="0.08"
                 android:text="@string/matrix"
-                android:textColor="#161616"
+                android:textColor="@color/ink"
                 android:textSize="13sp" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:text="@string/device"
-                android:textColor="#555553"
+                android:textColor="@color/muted"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -66,7 +66,7 @@
             android:gravity="center"
             android:letterSpacing="-0.045"
             android:text="@string/app_name"
-            android:textColor="#161616"
+            android:textColor="@color/ink"
             android:textSize="36sp" />
         <RadioGroup
             android:id="@+id/mode"
@@ -99,7 +99,7 @@
             android:lineSpacingExtra="4sp"
             android:maxWidth="340dp"
             android:text="@string/steps"
-            android:textColor="#3B3B39"
+            android:textColor="@color/secondary"
             android:textSize="16sp" />
         <Button
             android:id="@+id/demo"
@@ -131,7 +131,7 @@
             android:stateListAnimator="@null"
             android:text="@string/open_manager"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/on_ink"
             android:textSize="17sp" />
         <Button
             android:id="@+id/always_on"
@@ -140,7 +140,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/always_on"
-            android:textColor="#595957"
+            android:textColor="@color/muted"
             android:textSize="14sp" />
     </LinearLayout>
 </ScrollView>

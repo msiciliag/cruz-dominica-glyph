@@ -57,6 +57,31 @@ public class ToyPlayerTest {
         }
     }
 
+    @Test public void previewToggleRestoresTheCrossAndCancelsEveryPendingFrame() throws Exception {
+        List<int[]> sent = new ArrayList<>();
+        ToyPlayer player = new ToyPlayer(app, sent::add);
+        boolean original = player.showsClock();
+        try {
+            runner.runOnMainSync(() -> {
+                player.setClock(false);
+                player.start();
+                player.togglePreview();
+                assertTrue(player.playing());
+                player.togglePreview();
+                assertFalse(player.playing());
+                assertArrayEquals(DominicanCross.frame(), sent.get(sent.size() - 1));
+            });
+            int count = sent.size();
+            Thread.sleep(Dream.FRAME_MS * 3L);
+            runner.runOnMainSync(() -> assertEquals(count, sent.size()));
+        } finally {
+            runner.runOnMainSync(() -> {
+                player.stop();
+                player.setClock(original);
+            });
+        }
+    }
+
     @Test public void stoppingCancelsPendingFramesAndModePersists() throws Exception {
         AtomicInteger writes = new AtomicInteger();
         ToyPlayer first = new ToyPlayer(app, frame -> writes.incrementAndGet());

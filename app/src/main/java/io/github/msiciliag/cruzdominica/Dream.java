@@ -31,51 +31,29 @@ final class Dream {
     };
 
     static int[] frame(int elapsedMs, int[] idle) {
-        if (elapsedMs <= 0) return idle.clone();
         if (elapsedMs >= DURATION_MS) return CROSS.clone();
-        double t = elapsedMs / 1000.0;
-        double appear = smooth(t / .32);
-        double radius = 6 + 4.5 * appear;
-        double longitude = -78 + 107 * smooth(t / 3.2);
-        double burn = smooth((t - 1.44) / 1.68);
-        double spread = smooth((t - 3.0) / .88);
-        double front = 28 - 32 * (t - 4.08) / 2.48;
+        int tick = elapsedMs / FRAME_MS;
+        // A short dip in brightness separates the symbols without a double exposure.
+        if (tick < 2) {
+            int[] intro = idle.clone();
+            if (tick == 1) {
+                for (int i = 0; i < intro.length; i++) intro[i] /= 4;
+            }
+            return intro;
+        }
+        double radius = tick == 2 ? 8 : tick == 3 ? 9.5 : 10.5;
+        double longitude = -78 + 107 * smooth(tick / 40.0);
         int[] pixels = new int[SIZE * SIZE];
         for (int y = 0; y < SIZE; y++) {
             for (int x = 0; x < SIZE; x++) {
                 if (!Matrix.visible(x, y)) continue;
                 int index = y * SIZE + x;
-                double dx = x - 12;
-                double edge = 27 - 32 * burn + 2.4 * Math.sin(dx * .83 + t * 5);
-                double clear = smooth((edge - y + 2) / 4);
-                double earth = clear == 0 ? 0 : globe(dx, 12 - y, radius, longitude) * clear;
-                double flame = spread == 1 ? 0 : fire(dx, 22 - y + 2.8 * spread, t, spread);
-                double glow = Math.max(earth, flame);
-                if (spread > 0) {
-                    // The entire disc catches fire, including the very first and last row.
-                    double delay = (24 - y) * .017 + Math.abs(dx) * .019;
-                    double fill = smooth((spread * 1.45 - delay) / .77);
-                    glow += (embers(dx, 24 - y, t) - glow) * fill;
-                }
-                // Extinguish in place. The cross never moves and no ash can return below the front.
-                double wave = .85 * Math.sin(dx * .78 - t * 3) + .65 * Math.cos(dx * .38 + t * 2);
-                double distance = y - front + wave;
-                double value = glow * (1 - smooth((distance + 3) / 4))
-                        + CROSS[index] * smooth((distance + 1) / 4);
-                pixels[index] = (int) Math.round((1 - appear) * idle[index] + appear * value);
+                int earth = PixelFire.needsGlobe(x, y, tick)
+                        ? (int) Math.round(globe(x - 12, 12 - y, radius, longitude)) : 0;
+                pixels[index] = PixelFire.pixel(x, y, tick, earth);
             }
         }
-        // Detached embers travel upwards, leaving the cross in the ash.
-        for (int i = 0; i < 7; i++) {
-            double age = (t - 1.98 - i * .17) / .77;
-            if (age <= 0 || age >= 1) continue;
-            int x = 12 + (i % 2 == 0 ? 1 : -1) * (int) Math.round(8 + 1.8 * Math.sin(i + age * 5));
-            int y = (int) Math.round(14 - age * 12 - i * .58);
-            if (Matrix.visible(x, y)) {
-                int k = y * SIZE + x;
-                pixels[k] = Math.max(pixels[k], (int) (1250 * Math.sin(Math.PI * age)));
-            }
-        }
+        Embers.draw(pixels, CROSS, tick);
         return pixels;
     }
 
@@ -107,44 +85,6 @@ final class Dream {
             if (inside) return true;
         }
         return false;
-    }
-
-    // Height h is measured upwards from the base. The tips sway more than the roots.
-    private static double fire(double x, double h, double t, double spread) {
-        if (h < 0 || t <= 1.2) return 0;
-        double growth = smooth((t - 1.2) / 1.55);
-        double phase = t * 8;
-        double height = 3 + growth * (17 + 1.6 * Math.sin(phase)) + 15 * spread;
-        double radius = 1.7 + 7.9 * smooth((t - 1.2) / 1.28) + 7 * spread;
-        double base = radius * Math.sqrt(Math.max(0, 1 - Math.pow((h - radius) / radius, 2)));
-        double body = Math.min(base, radius * (1.42 - 1.7 * h / height)) - Math.abs(x);
-        double tip = tongue(x, h, height, 0, .63 * radius, phase);
-        double left = tongue(x, h, height * .77, -.67 * radius, .43 * radius, phase + 2);
-        double right = tongue(x, h, height * .69, .65 * radius, .44 * radius, phase - 1.8);
-        double shape = Math.max(body, Math.max(tip, Math.max(left, right)));
-        shape = Math.min(shape, h - .057 * x * x);
-        double outer = smooth(shape + .65);
-        if (outer == 0) return 0;
-        double hollow = smooth(tongue(x, h, height * .68, 0, radius * .54, phase + 1) + .5);
-        double core = smooth(tongue(x, h, height * .42, 0, radius * .27, phase + 4) + .5);
-        double light = 1480 + 490 * Math.cos(.7 * x - phase + h * .53);
-        return outer * Math.max(light * (1 - .93 * hollow), WHITE * core);
-    }
-
-    private static double embers(double x, double h, double t) {
-        // Hot filaments drift upwards at slightly different speeds.
-        double bend = x + 1.6 * Math.sin(.34 * h - 4.7 * t + x * .26)
-                + .65 * Math.sin(.79 * h - 8 * t);
-        double heat = .49 + .26 * Math.sin(.81 * bend + .22 * h - 2.9 * t)
-                + .19 * Math.cos(1.23 * bend - .45 * h + 5.3 * t)
-                + .12 * Math.sin(.33 * x + .56 * h - 7 * t);
-        return 125 + 1820 * smooth(heat);
-    }
-
-    private static double tongue(double x, double h, double height, double offset, double width, double phase) {
-        double u = h / height;
-        double centre = offset + u * width * .54 * Math.sin(phase - u * 5);
-        return Math.min(height - h, width * (1 - Math.pow(u, 1.5)) - Math.abs(x - centre));
     }
 
     private static double smooth(double value) {
